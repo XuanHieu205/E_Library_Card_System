@@ -1,0 +1,210 @@
+﻿@model IEnumerable<E_Library_Card.Models.SinhVien>
+@{
+    ViewData["Title"] = "Trang Quản Trị";
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary border-bottom pb-2">Hệ Thống Quản Lý Thẻ Thư Viện</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row my-4">
+        <div class="col-md-6">
+            <div class="card bg-light shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold text-success"><i class="fas fa-file-excel"></i> 1. Nhập Danh Sách (Excel)</h5>
+                    <p class="small text-muted mb-2">File gồm 6 cột: STT | Mã SV | Họ Tên | Lớp | Khoa | Email</p>
+                    <form asp-action="ImportExcel" method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                        <input type="file" id="fileExcel" name="fileExcel" class="form-control" accept=".xlsx" required />
+                        <button type="submit" id="btn-submit-excel" class="btn btn-success">Upload</button>
+                    </form>
+
+                    <hr class="my-3">
+
+                    <div class="text-end">
+                        <a asp-action="ExportExcel" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-file-export"></i> Xuất Excel Báo Cáo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card bg-light shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold text-primary"><i class="fas fa-images"></i> 2. Nhập Ảnh Thẻ (Zip)</h5>
+                    <p class="small text-muted mb-2">Nén các ảnh (Tên ảnh = Mã SV) vào 1 file Zip.</p>
+                    <form asp-action="ImportPhotos" method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                        <input type="file" id="fileZip" name="fileZip" class="form-control" accept=".zip" required />
+
+                        <button type="submit" id="btn-submit-zip" class="btn btn-primary">Upload</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mt-5">Danh Sách Sinh Viên</h4>
+    <div class="card mb-3 border-0 shadow-sm bg-light">
+        <div class="card-body p-3">
+            <form asp-action="Index" method="get" class="row g-2 align-items-center">
+
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" name="tuKhoa" value="@ViewBag.CurrentTuKhoa"
+                               class="form-control" placeholder="Nhập Mã SV hoặc Tên..." />
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="lop" class="form-select">
+                        <option value="">-- Tất cả Lớp --</option>
+                        @if (ViewBag.DsLop != null)
+                        {
+                            foreach (var l in ViewBag.DsLop)
+                            {
+                                if (ViewBag.CurrentLop == l)
+                                {
+                                    <option value="@l" selected>@l</option>
+                                }
+                                else
+                                {
+                                    <option value="@l">@l</option>
+                                }
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="khoa" class="form-select">
+                        <option value="">-- Tất cả Khoa --</option>
+                        @if (ViewBag.DsKhoa != null)
+                        {
+                            foreach (var k in ViewBag.DsKhoa)
+                            {
+                                if (ViewBag.CurrentKhoa == k)
+                                {
+                                    <option value="@k" selected>@k</option>
+                                }
+                                else
+                                {
+                                    <option value="@k">@k</option>
+                                }
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter"></i> Lọc
+                    </button>
+                </div>
+            </form>
+
+            @if (!string.IsNullOrEmpty(ViewBag.CurrentTuKhoa) || !string.IsNullOrEmpty(ViewBag.CurrentLop) || !string.IsNullOrEmpty(ViewBag.CurrentKhoa))
+            {
+                <div class="mt-2 text-end">
+                    <a asp-action="Index" class="text-danger small text-decoration-none">
+                        <i class="fas fa-times"></i> Xóa bộ lọc
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered shadow-sm align-middle">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th style="width: 80px;">Ảnh</th>
+                    <th>Mã SV</th>
+                    <th>Họ Tên</th>
+                    <th>Lớp</th>
+                    <th>Khoa</th>
+                    <th>Email</th>
+                    <th style="width: 150px;">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                @if (item.AvatarUrl != null)
+                                {
+                                    <img src="@item.AvatarUrl" style="width:40px; height:40px; border-radius:50%; object-fit:cover; border: 1px solid #ddd;" />
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">--</span>
+                                }
+                            </td>
+
+                            <td class="fw-bold text-primary">@item.MaSV</td>
+                            <td class="fw-bold">@item.HoTen</td>
+                            <td>@item.Lop</td>
+                            <td>@item.Khoa</td>
+
+                            <td class="text-muted small fst-italic">
+                                @if (!string.IsNullOrEmpty(item.Email))
+                                {
+                                    @item.Email
+                                }
+                                else
+                                {
+                                    <span class="text-secondary opacity-50">-Trống-</span>
+                                }
+                            </td>
+
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    <a asp-action="Edit" asp-route-id="@item.MaSV" class="btn btn-outline-primary btn-sm" title="Sửa thông tin">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+
+                                    <form asp-action="ResetPassword" method="post" style="display:inline;"
+                                          onsubmit="return confirm('CẢNH BÁO:\nBạn có chắc muốn đặt lại mật khẩu của @item.HoTen về 123456 không?');">
+
+                                        <input type="hidden" name="id" value="@item.MaSV" />
+
+                                        <button type="submit" class="btn btn-outline-warning btn-sm" title="Reset Mật khẩu">
+                                            <i class="fas fa-key"></i> Reset
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="fas fa-search display-6 mb-2"></i><br>
+                            Không tìm thấy sinh viên nào phù hợp.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

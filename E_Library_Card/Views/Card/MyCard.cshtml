@@ -1,0 +1,202 @@
+﻿@model E_Library_Card.Models.SinhVien
+@{
+    ViewData["Title"] = "Thẻ của tôi";
+}
+
+<style>
+    /* CSS Tùy chỉnh để giống hệt thiết kế trong ảnh của bạn */
+    .library-card {
+        max-width: 700px;
+        margin: 3rem auto;
+        border-radius: 12px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #eaeaea;
+    }
+
+    .card-header-epu {
+        background-color: #004494; /* Màu xanh của EPU */
+        color: white;
+        padding: 20px 30px;
+        display: flex;
+        align-items: center;
+    }
+
+        .card-header-epu img {
+            height: 55px;
+            margin-right: 15px;
+        }
+
+        .card-header-epu h3 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-header-epu p {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 300;
+            text-transform: uppercase;
+        }
+
+    .card-body-content {
+        padding: 30px;
+    }
+
+    .student-name {
+        color: #004494;
+        font-weight: 800;
+        font-size: 1.5rem;
+        text-transform: uppercase;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+
+    .info-label {
+        font-weight: 700;
+        color: #333;
+        width: 75px;
+        display: inline-block;
+    }
+
+    .qr-section {
+        text-align: center;
+        border-left: 2px dashed #dee2e6;
+        padding-left: 20px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .countdown-text {
+        font-size: 0.95rem;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+        .countdown-text span {
+            color: #dc3545; /* Màu đỏ */
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+    .blue-divider {
+        width: 100%;
+        height: 4px;
+        background-color: #0d6efd;
+        border-radius: 2px;
+        margin-bottom: 20px;
+    }
+
+    .qr-image {
+        width: 170px;
+        height: 170px;
+        object-fit: contain;
+        border: 1px solid #ced4da;
+        padding: 5px;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .helper-text {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="container">
+    <div class="library-card">
+        <div class="card-header-epu">
+            <img src="/images/epu-logo.png" alt="Logo EPU" onerror="this.src='https://via.placeholder.com/55/FFFFFF/004494?text=EPU'" />
+            <div>
+                <h3>Đại học Điện Lực</h3>
+                <p>Thẻ thư viện số</p>
+            </div>
+        </div>
+
+        <div class="card-body-content row align-items-center">
+
+            <div class="col-md-7">
+                <div>
+                    @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                    {
+                        <img src="@Model.AvatarUrl" alt="Avatar" class="rounded" style="width: 85px; height: 105px; object-fit: cover; border: 1px solid #ccc;" />
+                    }
+                    else
+                    {
+                        <img src="https://via.placeholder.com/85x105?text=Ảnh" alt="Avatar" class="rounded" style="border: 1px solid #ccc;" />
+                    }
+                </div>
+
+                <div class="student-name">@Model.HoTen</div>
+
+                <div class="mb-2">
+                    <span class="info-label">Mã SV:</span> <span>@Model.MaSV</span>
+                </div>
+                <div class="mb-2">
+                    <span class="info-label">Lớp:</span> <span>@Model.Lop</span>
+                </div>
+                <div class="mb-2">
+                    <span class="info-label">Khoa:</span> <span>@Model.Khoa</span>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="qr-section">
+                    <div class="countdown-text">
+                        Mã mới sau: <span id="countdown">30</span>s
+                    </div>
+                    <div class="blue-divider"></div>
+
+                    <img id="dynamic-qr" src="@Url.Action("GetQrImage", "Card")?t=@DateTime.Now.Ticks" class="qr-image" alt="QR Code" />
+
+                    <div class="helper-text">
+                        Dùng để quét mượn sách
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    // Chu kỳ thay đổi mã là 30 giây (Chuẩn của Google Authenticator)
+    const TOTP_PERIOD = 30;
+
+    function refreshQRImage() {
+        const qrImage = document.getElementById('dynamic-qr');
+        // Gắn thêm thời gian thực vào URL để ép trình duyệt tải ảnh mới từ Server
+        qrImage.src = '@Url.Action("GetQrImage", "Card")?t=' + new Date().getTime();
+    }
+
+    function startSmartCountdown() {
+        const countdownEl = document.getElementById('countdown');
+
+        setInterval(() => {
+            // Lấy thời gian UNIX tính bằng giây hiện tại
+            const currentUnixSeconds = Math.floor(Date.now() / 1000);
+
+            // Tính số giây còn lại của chu kỳ 30s hiện tại
+            // Thuật toán này giúp web của bạn khớp 100% thời gian với App trên điện thoại
+            const remainingSeconds = TOTP_PERIOD - (currentUnixSeconds % TOTP_PERIOD);
+
+            countdownEl.innerText = remainingSeconds;
+
+            // Ngay khi thời gian đếm ngược chạm mốc 30 (bắt đầu chu kỳ mới), tải lại ảnh QR
+            if (remainingSeconds === TOTP_PERIOD) {
+                refreshQRImage();
+            }
+        }, 1000);
+    }
+
+    // Chạy đồng hồ ngay khi tải xong trang web
+    document.addEventListener('DOMContentLoaded', startSmartCountdown);
+</script>

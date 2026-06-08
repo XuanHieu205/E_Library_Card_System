@@ -1,0 +1,127 @@
+﻿@{
+    ViewData["Title"] = "Đăng Nhập - EPU Library";
+    Layout = null; // Không dùng layout chung để tự thiết kế header riêng
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng Nhập - Thư Viện Đại Học Điện Lực</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <style>
+        body {
+            background-color: #f8f9fa; /* Màu nền xám nhẹ cho toàn trang */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* 1. Header màu xanh đậm giống ảnh mẫu */
+        .epu-header {
+            background-color: #0056b3; /* Màu xanh đặc trưng */
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 5px solid #ffc107; /* Viền vàng trang trí (nếu thích) */
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+            .epu-header img {
+                height: 80px; /* Chiều cao logo */
+                object-fit: contain;
+                filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.2));
+            }
+
+        /* 2. Form đăng nhập */
+        .login-container {
+            margin-top: 50px;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .card-login {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .card-header-custom {
+            background-color: #0d6efd;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+        }
+
+        .btn-epu {
+            background-color: #0056b3;
+            border-color: #0056b3;
+            font-weight: bold;
+        }
+
+            .btn-epu:hover {
+                background-color: #004494;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="epu-header">
+        <div class="container">
+            <img src="~/images/sv_header_login.png" alt="Logo Đại Học Điện Lực" />
+        </div>
+    </div>
+
+    <div class="container d-flex justify-content-center">
+        <div class="login-container">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success shadow-sm">@TempData["Success"]</div>
+            }
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger shadow-sm">@ViewBag.Error</div>
+            }
+
+            <div class="card card-login bg-white">
+                <div class="card-header-custom">
+                    <i class="fas fa-user-graduate me-2"></i> Cổng Thông Tin Thư Viện
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Login" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted">Mã Sinh Viên</label>
+                            <input type="text" name="maSV" class="form-control py-2" placeholder="Nhập mã sinh viên..." required />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-muted">Mật khẩu</label>
+                            <input type="password" name="matKhau" class="form-control py-2" placeholder="Nhập mật khẩu..." required />
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-epu py-2">
+                                ĐĂNG NHẬP
+                            </button>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <a asp-action="ForgotPassword" class="text-decoration-none small text-muted">Quên mật khẩu?</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-4 text-muted small">
+                &copy; 2026 Đại Học Điện Lực - Thư Viện Điện Tử
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

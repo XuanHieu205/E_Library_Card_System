@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<div class="p-5 mb-4 bg-light rounded-3 shadow-sm text-center" style="background: linear-gradient(to right, #ece9e6, #ffffff);">
+    <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold text-primary">Thư Viện Số Đại Học Điện Lực</h1>
+        <p class="col-md-8 fs-4 mx-auto">
+            Hệ thống quản lý thư viện và thẻ thành viên điện tử hiện đại.
+            Kết nối tri thức, hỗ trợ sinh viên mượn trả sách nhanh chóng qua mã QR.
+        </p>
+
+        @if (User.Identity.IsAuthenticated)
+        {
+            <div class="mt-4">
+                <h3 class="text-success">Xin chào, @User.Identity.Name!</h3>
+                <a href="/Card/MyCard" class="btn btn-primary btn-lg mt-2">
+                    <i class="bi bi-qr-code"></i> Xem Thẻ Của Tôi
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="mt-4">
+                <a href="/Account/Login" class="btn btn-primary btn-lg px-4 gap-3">
+                    Đăng nhập / Xem Thẻ
+                </a>
+                <button class="btn btn-outline-secondary btn-lg px-4" type="button">
+                    Tra cứu sách
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row align-items-md-stretch">
+    <div class="col-md-4 mb-3">
+        <div class="h-100 p-4 text-white bg-dark rounded-3">
+            <h2>Giờ Mở Cửa</h2>
+            <ul class="list-unstyled mt-3">
+                <li>Thứ 2 - Thứ 6: <strong>7:30 - 21:00</strong></li>
+                <li>Thứ 7: <strong>8:00 - 17:00</strong></li>
+                <li>Chủ Nhật: <strong>Nghỉ</strong></li>
+            </ul>
+            <p class="mt-3 text-white-50">Lưu ý: Mang theo thẻ SV hoặc mã QR khi đến thư viện.</p>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="h-100 p-4 bg-light border rounded-3">
+            <h2>Quy Định Mượn</h2>
+            <p>Sinh viên được mượn tối đa <strong>05 cuốn sách</strong> trong thời hạn <strong>14 ngày</strong>. Vui lòng gia hạn trước 3 ngày nếu cần thêm thời gian.</p>
+            <button class="btn btn-outline-dark" type="button">Xem chi tiết</button>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="h-100 p-4 bg-light border rounded-3">
+            <h2>Hỗ Trợ</h2>
+            <p>Gặp sự cố về tài khoản hoặc mất sách? Liên hệ ngay với thủ thư tại quầy hoặc gửi email hỗ trợ.</p>
+            <p><strong>Hotline:</strong> 024.1234.5678</p>
+            <p><strong>Email:</strong> library@uni.edu.vn</p>
+        </div>
+    </div>
+</div>
